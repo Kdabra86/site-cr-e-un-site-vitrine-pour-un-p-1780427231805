@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Louis Moreau — Photographe Professionnel Genève</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            200: '#fecaca',
+                            300: '#fca5a5',
+                            400: '#f87171',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            800: '#991b1b',
+                            900: '#7f1d1d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #050505; color: #ffffff; overflow-x: hidden; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        @keyframes lineGrow {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+        @keyframes textReveal {
+            from { clip-path: inset(0 100% 0 0); }
+            to { clip-path: inset(0 0% 0 0); }
+        }
+
+        .animate-fade-in-up { animation: fadeInUp 0.8s ease-out forwards; opacity: 0; }
+        .animate-fade-in { animation: fadeIn 1s ease-out forwards; opacity: 0; }
+        .animate-scale-in { animation: scaleIn 0.6s ease-out forwards; opacity: 0; }
+        .animate-slide-down { animation: slideDown 0.5s ease-out forwards; opacity: 0; }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-400 { animation-delay: 0.4s; }
+        .delay-500 { animation-delay: 0.5s; }
+        .delay-600 { animation-delay: 0.6s; }
+        .delay-700 { animation-delay: 0.7s; }
+        .delay-800 { animation-delay: 0.8s; }
+        .delay-1000 { animation-delay: 1s; }
+        .delay-1200 { animation-delay: 1.2s; }
+
+        /* Hero parallax */
+        .hero-bg {
+            transition: transform 0.3s ease-out;
+        }
+
+        /* Nav */
+        .nav-scrolled {
+            background: rgba(5, 5, 5, 0.85) !important;
+            backdrop-filter: blur(20px) !important;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Gallery */
+        .gallery-item {
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+        .gallery-item img {
+            transition: transform 0.7s cubic-bezier(0.25, 0.1, 0.25, 1), filter 0.5s ease;
+        }
+        .gallery-item:hover img {
+            transform: scale(1.08);
+        }
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.1) 50%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            display: flex;
+            align-items: flex-end;
+            padding: 1.5rem;
+        }
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+        .gallery-overlay-content {
+            transform: translateY(20px);
+            transition: transform 0.5s ease;
+        }
+        .gallery-item:hover .gallery-overlay-content {
+            transform: translateY(0);
+        }
+
+        /* Filter buttons */
+        .filter-btn {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .filter-btn::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: #ef4444;
+            transition: width 0.3s ease;
+        }
+        .filter-btn:hover::after,
+        .filter-btn.active::after {
+            width: 100%;
+        }
+        .filter-btn.active {
+            color: #ef4444;
+        }
+
+        /* Service card */
+        .service-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(239,68,68,0.5), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .service-card:hover {
+            background: rgba(255,255,255,0.04);
+            border-color: rgba(255,255,255,0.1);
+            transform: translateY(-4px);
+        }
+        .service-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Testimonial */
+        .testimonial-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.3s ease;
+        }
+        .testimonial-card:hover {
+            background: rgba(255,255,255,0.04);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        /* Lightbox */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(20px);
+        }
+        .lightbox.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 85vh;
+            object-fit: contain;
+            border-radius: 4px;
+            animation: scaleIn 0.4s ease;
+        }
+
+        /* Section line */
+        .section-line {
+            width: 60px;
+            height: 1px;
+            background: #ef4444;
+            transform-origin: left;
+        }
+        .section-line.animated {
+            animation: lineGrow 0.8s ease-out forwards;
+        }
+
+        /* Mobile menu */
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+
+        /* Stats counter */
+        .stat-number {
+            background: linear-gradient(135deg, #ffffff, #a3a3a3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Form inputs */
+        .form-input {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.3s ease;
+            color: #fff;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: rgba(239,68,68,0.5);
+            background: rgba(255,255,255,0.05);
+            box-shadow: 0 0 0 3px rgba(239,68,68,0.1);
+        }
+        .form-input::placeholder {
+            color: #525252;
+        }
+
+        /* CTA Button */
+        .btn-primary {
+            background: #dc2626;
+            color: #fff;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(220,38,38,0.3);
+        }
+        .btn-primary:hover::before {
+            opacity: 1;
+        }
+        .btn-primary span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-outline {
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        .btn-outline:hover {
+            border-color: rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* Scroll reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Marquee */
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .marquee-track {
+            animation: marquee 30s linear infinite;
+        }
+
+        /* Cursor dot */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease;
+            mix-blend-mode: difference;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: rgba(239,68,68,0.9);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            z-index: 200;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .cursor-dot { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500" style="background: transparent;">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center group-hover:border-brand-500 transition-colors duration-300">
+                    <span class="font-serif text-sm font-semibold">L</span>
+                </div>
+                <span class="font-serif text-lg tracking-wide hidden sm:block">Louis Moreau</span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#accueil" class="text-sm text-neutral-400 hover:text-white transition-colors duration-300">Accueil</a>
+                <a href="#portfolio" class="text-sm text-neutral-400 hover:text-white transition-colors duration-300">Portfolio</a>
+                <a href="#apropos" class="text-sm text-neutral-400 hover:text-white transition-colors duration-300">À propos</a>
+                <a href="#services" class="text-sm text-neutral-400 hover:text-white transition-colors duration-300">Services</a>
+                <a href="#temoignages" class="text-sm text-neutral-400 hover:text-white transition-colors duration-300">Témoignages</a>
+                <a href="#contact" class="btn-primary px-5 py-2 rounded-full text-xs font-semibold uppercase tracking-wider">
+                    <span>Contact</span>
+                </a>
+            </div>
+
+            <button id="menuToggle" class="md:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5 group">
+                <span class="w-6 h-px bg-white transition-all duration-300 group-hover:bg-brand-500 menu-line-1"></span>
+                <span class="w-4 h-px bg-white transition-all duration-300 group-hover:bg-brand-500 group-hover:w-6 menu-line-2"></span>
+                <span class="w-6 h-px bg-white transition-all duration-300 group-hover:bg-brand-500 menu-line-3"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu fixed inset-0 z-40 bg-black/98 backdrop-blur-xl flex flex-col items-center justify-center gap-8">
+        <a href="#accueil" class="mobile-link text-3xl font-serif text-white/80 hover:text-white transition-colors">Accueil</a>
+        <a href="#portfolio" class="mobile-link text-3xl font-serif text-white/80 hover:text-white transition-colors">Portfolio</a>
+        <a href="#apropos" class="mobile-link text-3xl font-serif text-white/80 hover:text-white transition-colors">À propos</a>
+        <a href="#services" class="mobile-link text-3xl font-serif text-white/80 hover:text-white transition-colors">Services</a>
+        <a href="#temoignages" class="mobile-link text-3xl font-serif text-white/80 hover:text-white transition-colors">Témoignages</a>
+        <a href="#contact" class="mobile-link text-3xl font-serif text-brand-500 hover:text-brand-400 transition-colors">Contact</a>
+        <div class="flex gap-6 mt-8">
+            <a href="#" class="text-neutral-500 hover:text-white transition-colors"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+            <a href="#" class="text-neutral-500 hover:text-white transition-colors"><i data-lucide="facebook" class="w-5 h-5"></i></a>
+            <a href="#" class="text-neutral-500 hover:text-white transition-colors"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="accueil" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0">
+            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80" alt="Paysage montagneux Genève" class="hero-bg w-full h-full object-cover opacity-40" />
+            <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-black/50 to-transparent"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-6 text-center">
+            <div class="animate-fade-in-up delay-200">
+                <span class="inline-block text-xs font-semibold uppercase tracking-[0.3em] text-brand-500 mb-6">Photographe professionnel — Genève</span>
+            </div>
+            <h1 class="font-serif text-5xl md:text-7xl lg:text-8xl font-400 leading-[1.05] tracking-tight animate-fade-in-up delay-400">
+                Capturer l'<em class="text-brand-500 italic">instant</em><br>
+                avec émotion
+            </h1>
+            <p class="mt-8 text-neutral-400 text-base md:text-lg font-light max-w-xl mx-auto leading-relaxed animate-fade-in-up delay-600">
+                Portraits, mariages et événements à Genève et dans toute la Suisse romande. Chaque photo raconte votre histoire.
+            </p>
+            <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up delay-800">
+                <a href="#portfolio" class="btn-primary px-8 py-3.5 rounded-full text-sm font-semibold uppercase tracking-wider">
+                    <span class="flex items-center gap-2">Voir le portfolio <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                </a>
+                <a href="#contact" class="btn-outline px-8 py-3.5 rounded-full text-sm font-medium uppercase tracking-wider">
+                    Prendre rendez-vous
+                </a>
+            </div>
+        </div>
+
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-fade-in delay-1200">
+            <div class="flex flex-col items-center gap-2 text-neutral-500">
+                <span class="text-[10px] uppercase tracking-[0.2em]">Défiler</span>
+                <div class="w-px h-8 bg-gradient-to-b from-neutral-500 to-transparent"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="py-6 border-y border-white/5 overflow-hidden bg-black/50">
+        <div class="marquee-track flex items-center gap-12 whitespace-nowrap">
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Portrait</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Mariage</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Événementiel</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Architecture</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Corporate</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Nature</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Genève</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Suisse Romande</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Portrait</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Mariage</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Événementiel</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Architecture</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Corporate</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Nature</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Genève</span>
+            <span class="text-brand-500/30">✦</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[0.2em]">Suisse Romande</span>
+            <span class="text-brand-500/30">✦</span>
+        </div>
+    </div>
+
+    <!-- Portfolio Section -->
+    <section id="portfolio" class="py-24 md:py-32">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="reveal">
+                <span class="text-xs font-semibold uppercase tracking-[0.3em] text-brand-500">Portfolio</span>
+                <h2 class="font-serif text-3xl md:text-5xl font-400 mt-4 tracking-tight">Sélections récentes</h2>
+                <div class="section-line mt-6 mb-12"></div>
+            </div>
+
+            <!-- Filters -->
+            <div class="flex flex-wrap gap-6 md:gap-8 mb-12 reveal" style="transition-delay: 0.1s;">
+                <button class="filter-btn text-sm text-neutral-400 active" data-filter="all">Tous</button>
+                <button class="filter-btn text-sm text-neutral-400" data-filter="portrait">Portraits</button>
+                <button class="filter-btn text-sm text-neutral-400" data-filter="mariage">Mariages</button>
+                <button class="filter-btn text-sm text-neutral-400" data-filter="architecture">Architecture</button>
+                <button class="filter-btn text-sm text-neutral-400" data-filter="evenement">Événements</button>
+            </div>
+
+            <!-- Gallery Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="galleryGrid">
+                <div class="gallery-item rounded-lg aspect-[3/4] reveal" data-category="portrait" style="transition-delay: 0.1s;">
+                    <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=800&q=80" alt="Portrait femme" class="w-full h-full object-cover rounded-lg" />
+                    <div class="gallery-overlay rounded-lg">
+                        <div class="gallery-overlay-content">
+                            <p class="text-xs uppercase tracking-[0.2em] text-brand-400 mb-1">Portrait</p>
+                            <h3 class="font-serif text-lg">Élégance naturelle</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item rounded-lg aspect-[3/4] lg:row-span-2 reveal" data-category="mariage" style="transition-delay: 0.2s;">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=80" alt="Mariage couple" class="w-full h-full object-cover rounded-lg" />
+                    <div class="gallery-overlay rounded-lg">
+                        <div class="gallery-overlay-content">
+                            <p class="text-xs uppercase tracking-[0.2em] text-brand-400 mb-1">Mariage</p>
+                            <h3 class="font-serif text-lg">Unions sacrées</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item rounded-lg aspect-[3/4] reveal" data-category="architecture" style="transition-delay: 0.3s;">
+                    <img src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=800&q=80" alt="Architecture moderne Genève" class="w-full h-full object-cover rounded-lg" />
+                    <div class="gallery-overlay rounded-lg">
+                        <div class="gallery-overlay-content">
+                            <p class="text-xs uppercase tracking-[0.2em] text-brand-400 mb-1">Architecture</p>
+                            <h3 class="font-serif text-lg">Lignes genevoises</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item rounded-lg aspect-[3/4] reveal" data-category="portrait" style="transition-delay: 0.15s;">
+                    <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=800&q=80" alt="Portrait homme" class="w-full h-full object-cover rounded-lg" />
+                    <div class="gallery-overlay rounded-lg">
+                        <div class="gallery-overlay-content">
+                            <p class="text-xs uppercase tracking-[0.2em] text-brand-400 mb-1">Portrait</p>
+                            <h3 class="font-serif text-lg">Force intérieure</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item rounded-lg aspect-[3/4] reveal" data-category="evenement" style="transition-delay: 0.25s;">
+                    <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&q=80" alt="Événement soirée" class="w-full h-full object-cover rounded-lg" />
+                    <div class="gallery-overlay rounded-lg">
+                        <div class="gallery-overlay-content">
+                            <p class="text-xs uppercase tracking-[0.2em] text-brand-400 mb-1">Événement</p>
+                            <h3 class="font-serif text-lg">Moments festifs</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item rounded-lg aspect-[3/4] reveal" data-category="architecture" style="transition-delay: 0.35s;">
+                    <img src="https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=800&q=80" alt="Intérieur design" class="w-full h-full object-cover rounded-lg" />
+                    <div class="gallery-overlay rounded-lg">
+                        <div class="gallery-overlay-content">
+                            <p class="text-xs uppercase tracking-[0.2em] text-brand-400 mb-1">Architecture</p>
+                            <h3 class="font-serif text-lg">Espaces sublimés</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item rounded-lg aspect-[3/4] reveal" data-category="mariage" style="transition-delay: 0.2s;">
+                    <img src="https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=800&q=80" alt="Détail mariage" class="w-full h-full object-cover rounded-lg" />
+                    <div class="gallery-overlay rounded-lg">
+                        <div class="gallery-overlay-content">
+                            <p class="text-xs uppercase tracking-[0.2em] text-brand-400 mb-1">Mariage</p>
+                            <h3 class="font-serif text-lg">Détails précieux</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item rounded-lg aspect-[3/4] reveal" data-category="evenement" style="transition-delay: 0.3s;">
+                    <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80" alt="Concert événement" class="w-full h-full object-cover rounded-lg" />
+                    <div class="gallery-overlay rounded-lg">
+                        <div class="gallery-overlay-content">
+                            <p class="text-xs uppercase tracking-[0.2em] text-brand-400 mb-1">Événement</p>
+                            <h3 class="font-serif text-lg">Énergie live</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-12 reveal">
+                <a href="#" class="btn-outline inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-sm font-medium uppercase tracking-wider hover:gap-3 transition-all duration-300">
+                    Voir tout le portfolio <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="apropos" class="py-24 md:py-32 relative">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-brand-900/5 to-transparent"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <div class="relative">
+                        <div class="aspect-[4/5] rounded-lg overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1554151228-14d9def656e4?w=800&q=80" alt="Louis Moreau photographe" class="w-full h-full object-cover" />
+                        </div>
+                        <div class="absolute -bottom-6 -right-6 w-48 h-48 rounded-lg overflow-hidden border-4 border-black hidden md:block">
+                            <img src="https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=400&q=80" alt="Appareil photo" class="w-full h-full object-cover" />
+                        </div>
+                        <div class="absolute -top-4 -left-4 w-24 h-24 border border-brand-500/30 rounded-lg hidden md:block"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="reveal">
+                        <span class="text-xs font-semibold uppercase tracking-[0.3em] text-brand-500">À propos</span>
+                        <h2 class="font-serif text-3xl md:text-5xl font-400 mt-4 tracking-tight">L'art de voir<br>le monde autrement</h2>
+                        <div class="section-line mt-6 mb-8"></div>
+                    </div>
+
+                    <div class="space-y-5 reveal" style="transition-delay: 0.15s;">
+                        <p class="text-neutral-400 font-light leading-relaxed">
+                            Depuis plus de 12 ans, je capture les moments qui comptent à Genève et dans toute la Suisse. Ma passion pour la photographie est née sur les rives du lac Léman, où la lumière changeante m'a appris à observer et à ressentir chaque instant.
+                        </p>
+                        <p class="text-neutral-400 font-light leading-relaxed">
+                            Mon approche est documentaire et authentique. Je cherche la spontanéité, l'émotion vraie, cette fraction de seconde où tout s'aligne — un regard, un sourire, un rayon de lumière.
+                        </p>
+                        <p class="text-neutral-400 font-light leading-relaxed">
+                            Formé à l'ECAL et ayant collaboré avec des marques telles que Rolex, Patek Philippe et le Grand Théâtre de Genève, j'apporte à chaque projet une exigence artistique et technique irréprochable.
+                        </p>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-8 mt-12 reveal" style="transition-delay: 0.3s;">
+                        <div>
+                            <p class="stat-number text-3xl md:text-4xl font-serif font-500" data-target="500">0</p>
+                            <p class="text-xs text-neutral-500
